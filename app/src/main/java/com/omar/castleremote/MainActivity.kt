@@ -25,7 +25,8 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         nsd = getSystemService(NSD_SERVICE) as NsdManager
         val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setPadding(24, 28, 24, 24)
+            orientation = LinearLayout.VERTICAL
+            setPadding(24, 28, 24, 24)
             setBackgroundColor(Color.rgb(12, 18, 31))
         }
         fun text(s: String, size: Float, color: Int = Color.WHITE) = TextView(this).apply {
@@ -34,28 +35,40 @@ class MainActivity : Activity() {
         }
         root.addView(text("CASTLE REMOTE 43", 25f))
         root.addView(text("ريموت التلفزيون عبر شبكة Wi‑Fi", 14f, Color.LTGRAY))
-        status = text("اتصل بنفس شبكة Wi‑Fi الخاصة بالتلفزيون", 14f, Color.rgb(90, 220, 190))
+        val deviceInfo = text(
+            "التلفزيون المحدد: CASTLE 43\n" +
+            "عنوان MAC للواي فاي: E0:27:6C:51:91:C0\n" +
+            "المعالج الرسومي: Mali-G31MP2 • 4 أنوية",
+            13f, Color.rgb(190, 215, 255)
+        )
+        deviceInfo.setBackgroundColor(Color.rgb(27, 42, 66))
+        root.addView(deviceInfo)
+        status = text("العنوان المحفوظ للتلفزيون جاهز", 14f, Color.rgb(90, 220, 190))
         root.addView(status)
         val scan = Button(this).apply { text = "البحث عن التلفزيون"; setOnClickListener { startScan() } }
         root.addView(scan)
         ip = EditText(this).apply {
-            hint = "عنوان التلفزيون مثال 192.168.1.4"
+            hint = "عنوان التلفزيون"
             setSingleLine(); setTextColor(Color.WHITE); setHintTextColor(Color.GRAY)
+            setText("192.168.1.4")
         }
         root.addView(ip)
         root.addView(Button(this).apply {
-            text = "إضافة العنوان"; setOnClickListener {
+            text = "اعتماد عنوان التلفزيون"
+            setOnClickListener {
                 val value = ip.text.toString().trim()
-                if (value.matches(Regex("""\d{1,3}(\.\d{1,3}){3}"""))) {
-                    status.text = "تم حفظ العنوان: $value — اختبار الاتصال قيد التجهيز"
+                if (value.matches(Regex("""\\d{1,3}(\\.\\d{1,3}){3}"""))) {
+                    status.text = "تم اعتماد عنوان CASTLE: $value"
                 } else status.text = "اكتب عنوان IP صحيحًا"
             }
         })
         root.addView(text("الأجهزة المكتشفة", 18f))
         results = text("لم يتم العثور على أجهزة بعد", 14f, Color.LTGRAY)
         root.addView(results)
-        val note = text("تنبيه: ظهور التلفزيون يعتمد على دعمه لخدمة Android TV Remote. الأزرار لن تعمل قبل نجاح الاقتران.", 12f, Color.YELLOW)
-        root.addView(note)
+        root.addView(text(
+            "ملاحظة: بيانات المعالج وMAC تساعد في تحديد التلفزيون، لكنها لا تثبت دعم بروتوكول الريموت. يلزم اكتشاف خدمة التحكم أو بروتوكول بديل قبل تشغيل الأزرار.",
+            12f, Color.YELLOW
+        ))
         setContentView(ScrollView(this).apply { addView(root) })
         requestNeededPermissions()
     }
@@ -75,8 +88,8 @@ class MainActivity : Activity() {
     }
     private fun discoverNext() {
         if (serviceIndex >= services.size) {
-            results.text = if (found.isEmpty()) "لم يتم العثور على خدمة ريموت متوافقة. جرّب إدخال IP يدويًا أو تحقق من إعدادات التلفزيون."
-            else found.entries.joinToString("\n") { "${it.key} — المنفذ ${it.value}" }
+            results.text = if (found.isEmpty()) "لم يتم العثور على خدمة ريموت متوافقة. عنوان التلفزيون المحفوظ: 192.168.1.4"
+            else found.entries.joinToString("\\n") { "${it.key} — المنفذ ${it.value}" }
             status.text = "انتهى البحث"
             return
         }

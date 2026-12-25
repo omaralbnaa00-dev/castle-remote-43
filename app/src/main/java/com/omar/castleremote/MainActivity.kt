@@ -57,7 +57,7 @@ class MainActivity : Activity() {
             text = "اعتماد عنوان التلفزيون"
             setOnClickListener {
                 val value = ip.text.toString().trim()
-                if (value.matches(Regex("""\\d{1,3}(\\.\\d{1,3}){3}"""))) {
+                if (value.matches(Regex("""\d{1,3}(\.\d{1,3}){3}"""))) {
                     status.text = "تم اعتماد عنوان CASTLE: $value"
                 } else status.text = "اكتب عنوان IP صحيحًا"
             }
